@@ -1,0 +1,24 @@
+# Два сервиса:
+#   trainer — ОФЛАЙН-контур (запускается один раз по требованию): генерирует данные и обучает модель;
+#   api     — ОНЛАЙН-контур: читает готовые артефакты (только чтение) и отвечает на запросы.
+#
+# 1) docker compose --profile train run --rm trainer     # подготовить данные и артефакты
+# 2) docker compose up --build api                        # запустить сервис на http://localhost:8000
+services:
+  trainer:
+    build: .
+    profiles: ["train"]
+    command: sh -c "python -m ecommerce_recsys.generate_data && python -m ecommerce_recsys.train"
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+    environment:
+      HALF_LIFE_SECONDS: "21600"
+    restart: unless-stopped

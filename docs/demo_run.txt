@@ -1,0 +1,104 @@
+Состояние сервиса: {'status': 'ok', 'components': {'items': 'ok', 'popular': 'ok', 'offline_recs': 'ok', 'item_similarity': 'ok', 'user_purchases': 'ok', 'metrics': 'ok'}, 'n_items': 800, 'n_users_with_offline_recs': 1843}
+
+=== СЦЕНАРИЙ 1. Стандартный запрос: пользователь 1 с богатой историей ===
+   Ответ: source=offline_personal, fallback_reason=None, свежих событий=0
+       1. item_id=446   category=12  price=718.8     score=1.0
+       2. item_id=487   category=12  price=1049.96   score=0.790675
+       3. item_id=607   category=16  price=511.42    score=0.702175
+       4. item_id=139   category=16  price=369.77    score=0.687619
+       5. item_id=406   category=16  price=651.4     score=0.401155
+       6. item_id=277   category=16  price=707.72    score=0.287123
+       7. item_id=195   category=16  price=355.3     score=0.286331
+       8. item_id=800   category=12  price=387.05    score=0.253767
+       9. item_id=505   category=12  price=1873.03   score=0.250357
+      10. item_id=30    category=12  price=1170.64   score=0.248734
+   [OK ] статус 200 и ровно 10 товаров
+   [OK ] источник = offline_personal (персональные рекомендации)
+   [OK ] в выдаче нет дубликатов
+   [OK ] персональная выдача отличается от популярного
+
+=== СЦЕНАРИЙ 2. Краевые случаи: холодный старт и некорректные данные ===
+   Неизвестный пользователь 999999999: source=popular_fallback, fallback_reason=unknown_user_or_empty_history, свежих событий=0
+       1. item_id=157   category=3   price=1215.27   score=1.0
+       2. item_id=550   category=1   price=579.15    score=0.76882
+       3. item_id=63    category=1   price=525.99    score=0.645702
+       4. item_id=295   category=11  price=1858.98   score=0.550982
+       5. item_id=777   category=6   price=2174.53   score=0.447875
+       6. item_id=446   category=12  price=718.8     score=0.385935
+       7. item_id=288   category=19  price=541.75    score=0.353917
+       8. item_id=620   category=1   price=831.7     score=0.28016
+       9. item_id=204   category=11  price=2452.22   score=0.279779
+      10. item_id=122   category=14  price=741.58    score=0.264342
+   [OK ] неизвестный пользователь: статус 200, источник popular_fallback
+   [OK ] причина фолбэка = unknown_user_or_empty_history
+   [OK ] выдача полная (10 товаров)
+   [OK ] пустая история: свежих событий нет
+   Некорректные входные данные:
+   [OK ] user_id=0 -> 422
+   [OK ] user_id=-5 -> 422
+   [OK ] user_id='abc' -> 422
+   [OK ] k=0 -> 422
+   [OK ] k=1000 -> 422
+   [OK ] событие с неизвестным товаром -> 404
+   [OK ] событие с неверным типом -> 422
+
+=== СЦЕНАРИЙ 3. Динамический контекст: свежие события меняют выдачу ===
+   ДО событий (пользователь 1): source=offline_personal, fallback_reason=None, свежих событий=0
+       1. item_id=446   category=12  price=718.8     score=1.0
+       2. item_id=487   category=12  price=1049.96   score=0.790675
+       3. item_id=607   category=16  price=511.42    score=0.702175
+       4. item_id=139   category=16  price=369.77    score=0.687619
+       5. item_id=406   category=16  price=651.4     score=0.401155
+       6. item_id=277   category=16  price=707.72    score=0.287123
+       7. item_id=195   category=16  price=355.3     score=0.286331
+       8. item_id=800   category=12  price=387.05    score=0.253767
+       9. item_id=505   category=12  price=1873.03   score=0.250357
+      10. item_id=30    category=12  price=1170.64   score=0.248734
+   Пользователь 1 смотрит и кладёт в корзину товар 157 (категория 3, раньше она ему не рекомендовалась)
+   [OK ] событие view принято (201)
+   [OK ] событие addtocart принято (201)
+   ПОСЛЕ событий (пользователь 1): source=online_blend, fallback_reason=None, свежих событий=2
+       1. item_id=446   category=12  price=718.8     score=0.588006
+       2. item_id=325   category=3   price=739.69    score=0.503248
+       3. item_id=163   category=3   price=532.42    score=0.453284
+       4. item_id=487   category=12  price=1049.96   score=0.395337
+       5. item_id=607   category=16  price=511.42    score=0.351087
+       6. item_id=139   category=16  price=369.77    score=0.343809
+       7. item_id=431   category=3   price=854.55    score=0.315288
+       8. item_id=149   category=3   price=694.46    score=0.311961
+       9. item_id=779   category=3   price=607.74    score=0.291462
+      10. item_id=635   category=3   price=392.95    score=0.290938
+   [OK ] источник сменился на online_blend
+   [OK ] выдача изменилась
+   [OK ] в выдаче появились товары, похожие на выбранный
+   [OK ] сам просмотренный товар не рекомендуется повторно
+   Общих товаров до/после: 4 из 10; новые, похожие на 157: [149, 163, 325, 431, 635, 779]
+
+   Холодный пользователь 999999998: до и после первых действий
+   ДО: source=popular_fallback, fallback_reason=unknown_user_or_empty_history, свежих событий=0
+       1. item_id=157   category=3   price=1215.27   score=1.0
+       2. item_id=550   category=1   price=579.15    score=0.76882
+       3. item_id=63    category=1   price=525.99    score=0.645702
+       4. item_id=295   category=11  price=1858.98   score=0.550982
+       5. item_id=777   category=6   price=2174.53   score=0.447875
+       6. item_id=446   category=12  price=718.8     score=0.385935
+       7. item_id=288   category=19  price=541.75    score=0.353917
+       8. item_id=620   category=1   price=831.7     score=0.28016
+       9. item_id=204   category=11  price=2452.22   score=0.279779
+      10. item_id=122   category=14  price=741.58    score=0.264342
+   ПОСЛЕ: source=online_cold_start, fallback_reason=None, свежих событий=2
+       1. item_id=325   category=3   price=739.69    score=0.840823
+       2. item_id=163   category=3   price=532.42    score=0.741607
+       3. item_id=431   category=3   price=854.55    score=0.508463
+       4. item_id=149   category=3   price=694.46    score=0.501959
+       5. item_id=635   category=3   price=392.95    score=0.469503
+       6. item_id=779   category=3   price=607.74    score=0.468436
+       7. item_id=444   category=3   price=862.72    score=0.452563
+       8. item_id=519   category=3   price=666.54    score=0.431802
+       9. item_id=300   category=3   price=617.55    score=0.431308
+      10. item_id=168   category=3   price=1211.1    score=0.397713
+   [OK ] холодный пользователь: popular_fallback -> online_cold_start
+   [OK ] выдача холодного пользователя изменилась после событий
+
+ИТОГО: пройдено 23 из 23 проверок.
+ВСЕ СЦЕНАРИИ ПРОЙДЕНЫ УСПЕШНО.

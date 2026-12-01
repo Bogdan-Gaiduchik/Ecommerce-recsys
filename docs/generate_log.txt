@@ -1,0 +1,4 @@
+Сохранено: /home/claude/ecommerce-recsys/data/items.parquet  (800, 3)
+Сохранено: /home/claude/ecommerce-recsys/data/events.parquet  (100000, 4)
+Типы событий: {'view': 72285, 'addtocart': 20367, 'transaction': 7348}
+Пользователей: 1947 | товаров: 800

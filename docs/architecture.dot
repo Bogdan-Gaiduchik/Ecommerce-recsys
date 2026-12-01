@@ -1,0 +1,34 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=14, nodesep=0.35, ranksep=0.45, pad=0.3, compound=true];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.15,0.08"];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#444444"];
+
+  subgraph cluster_off {
+    label="OFFLINE-КОНТУР (python -m ecommerce_recsys.train)"; labeljust=l; style="rounded,filled"; fillcolor="#EAF2FB"; color="#2F6DB5"; fontsize=13;
+    data  [label="Данные\nevents.parquet (user, item, type, time)\nitems.parquet (item, category, price)", fillcolor="#FFFFFF"];
+    split [label="Валидация + Temporal Split\ntrain  |  label  |  test\n(проверка отсутствия утечек)", fillcolor="#FFFFFF"];
+    feat  [label="Признаки по истории < T\n(матрица R, популярность,\nвкусы пользователя)", fillcolor="#FFFFFF"];
+    cand  [label="Генерация кандидатов\nItem-to-Item (косинус) · ALS · Популярное", fillcolor="#FFFFFF"];
+    rank  [label="Ранкер: градиентный бустинг\n(обучение по разметке окна label)", fillcolor="#FFFFFF"];
+    eval  [label="Оценка на test\nBaseline vs основное решение\nPrecision / Recall / NDCG / Coverage", fillcolor="#FFFFFF"];
+    art   [label="Артефакты (папка artifacts/)\noffline_recs.parquet · popular.parquet\nitem_similarity.npz · user_purchases.parquet\nranker.joblib · als_model.joblib · metrics.json", fillcolor="#FFF4CC", color="#B58A00"];
+    data -> split -> feat -> cand -> rank -> eval;
+    rank -> art;
+  }
+
+  subgraph cluster_on {
+    label="ONLINE-КОНТУР (uvicorn ecommerce_recsys.service.app:app)"; labeljust=l; style="rounded,filled"; fillcolor="#EAF7EC"; color="#2E8B57"; fontsize=13;
+    client [label="Клиент (сайт / Swagger / curl)", fillcolor="#FFFFFF"];
+    api    [label="FastAPI + валидация входа\nGET /recommendations/{user_id}\nPOST /events · GET /items/{id}/similar · /health", fillcolor="#FFFFFF"];
+    rec    [label="Recommender\n• офлайн-кандидаты пользователя\n• blending со свежими событиями (затухание)\n• исключение купленного", fillcolor="#FFFFFF"];
+    fresh  [label="Свежие события\n(в памяти, последние 50)", fillcolor="#FFFFFF"];
+    fb     [label="FALLBACK: популярное\n(новый пользователь, пустая история,\nошибка или нет артефактов)", fillcolor="#FDE3E3", color="#B03A3A"];
+    client -> api [label="HTTP"];
+    api -> rec;
+    api -> fresh [label="события", dir=both];
+    fresh -> rec;
+    rec -> fb [style=dashed, label="если нечего персонализировать"];
+  }
+
+  art -> rec [label="загрузка при старте\n(один раз)", lhead=cluster_on, color="#B58A00", penwidth=2];
+}

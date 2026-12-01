@@ -1,0 +1,79 @@
+{
+  "k": 10,
+  "n_test_users_with_relevant": 1341,
+  "n_cold_users_in_test": 65,
+  "results": {
+    "baseline_popular": {
+      "warm_users": {
+        "precision": 0.013479623824451394,
+        "recall": 0.07965437481157563,
+        "ndcg": 0.0444487623516596,
+        "hit_rate": 0.12852664576802508,
+        "coverage": 0.01625,
+        "n_users": 1276
+      },
+      "all_users": {
+        "precision": 0.013795674869500368,
+        "recall": 0.08118208257700296,
+        "ndcg": 0.046297270901828926,
+        "hit_rate": 0.13124533929903057,
+        "coverage": 0.01625,
+        "n_users": 1341
+      }
+    },
+    "item_to_item": {
+      "warm_users": {
+        "precision": 0.07774294670846366,
+        "recall": 0.30498755168449054,
+        "ndcg": 0.19704876327889087,
+        "hit_rate": 0.5235109717868338,
+        "coverage": 0.93625,
+        "n_users": 1276
+      },
+      "all_users": {
+        "precision": 0.07494407158836659,
+        "recall": 0.2955930696686057,
+        "ndcg": 0.19150055291759863,
+        "hit_rate": 0.5070842654735273,
+        "coverage": 0.9375,
+        "n_users": 1341
+      }
+    },
+    "als": {
+      "warm_users": {
+        "precision": 0.08040752351097137,
+        "recall": 0.35961392227642425,
+        "ndcg": 0.23813962555763743,
+        "hit_rate": 0.5783699059561128,
+        "coverage": 0.915,
+        "n_users": 1276
+      },
+      "all_users": {
+        "precision": 0.0774794929157341,
+        "recall": 0.3475716296054495,
+        "ndcg": 0.23059968809111134,
+        "hit_rate": 0.5592841163310962,
+        "coverage": 0.915,
+        "n_users": 1341
+      }
+    },
+    "two_stage_i2i_als_boosting": {
+      "warm_users": {
+        "precision": 0.10039184952977974,
+        "recall": 0.4251712516487546,
+        "ndcg": 0.3155982631568459,
+        "hit_rate": 0.6630094043887147,
+        "coverage": 0.92375,
+        "n_users": 1276
+      },
+      "all_users": {
+        "precision": 0.09649515287099095,
+        "recall": 0.4099513106487705,
+        "ndcg": 0.3043038055978899,
+        "hit_rate": 0.639821029082774,
+        "coverage": 0.92375,
+        "n_users": 1341
+      }
+    }
+  }
+}

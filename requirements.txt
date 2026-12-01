@@ -1,0 +1,12 @@
+# Версии указаны как «не ниже» — так проект ставится и на Python 3.10, и на более новых.
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+scikit-learn>=1.3
+pyarrow>=14.0
+joblib>=1.3
+fastapi>=0.110
+uvicorn>=0.27
+requests>=2.31
+pytest>=8.0
+httpx>=0.27
